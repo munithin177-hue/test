@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Planning Dashboard</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-pink: #e8aeb3;
+            --bg-light: #f4f6f8;
+            --text-dark: #333;
+            --text-muted: #888;
+            --sidebar-width: 250px;
+            --card-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-light);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background 0.3s, color 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-item i {
+            margin-right: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: #fff0f1; /* Light pink hover */
+            color: var(--text-dark);
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        section {
+            background: white;
+            border-radius: var(--card-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .cart-icon {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        /* Top Categories (Event Planning) */
+        .category-row {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: space-between;
+        }
+
+        .category-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+        }
+
+        .category-img {
+            width: 100%;
+            aspect-ratio: 1;
+            background-color: #f9f9f9;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .category-img img {
+            width: 80%;
+            height: auto;
+            object-fit: cover;
+        }
+
+        .category-name {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Middle Section (Product List) */
+        .product-list {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .product-item-small {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .product-thumb {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .stars {
+            color: #eecfaa; /* Gold/Tan star color */
+            font-size: 0.8rem;
+        }
+
+        .see-all-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+
+        /* Bottom Grid (Gift Ideas Cards) */
+        .gift-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .gift-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .gift-card-img-container {
+            background: #f8f8f8;
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .gift-card-img-container img {
+            width: 60%;
+            max-height: 70%;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+        }
+
+        .gift-title {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--text-dark);
+        }
+
+        .gift-desc {
+            font-size: 0.75rem;
+            color: #aaa;
+            line-height: 1.4;
+            max-width: 90%;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" aria-label="Main Navigation">
+        <a href="index.html.html" class="nav-item"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="traching.html" class="nav-item"><i class="fa-regular fa-bell"></i> Events</a>
+        <a href="events.html" class="nav-item"><i class="fa-solid fa-calendar-day"></i> vendor admin</a>
+        <a href="gifts.html" class="nav-item active"><i class="fa-solid fa-gift"></i> Gifts</a> <!-- Active based on image highlights -->
+        <a href="admin.html" class="nav-item"><i class="fa-regular fa-heart"></i> Favorites</a>
+        <a href="cart.html" class="nav-item"><i class="fa-regular fa-bookmark"></i> Saved</a>
+        <a href="login.html.html" class="nav-item"><i class="fa-regular fa-user"></i> Account</a>
+    </nav>
+
+    <!-- Main Dashboard Content -->
+    <main class="main-content">
+        
+        <!-- Section 1: Event Planning Categories -->
+        <section aria-labelledby="events-heading">
+            <div class="section-header">
+                <h2 id="events-heading">Event Planning</h2>
+                <i class="fa-solid fa-cart-shopping cart-icon" aria-label="Shopping Cart"></i>
+            </div>
+            <div class="category-row">
+                <!-- Card 1 -->
+                <div class="category-card">
+                    <div class="category-img">
+                        <!-- Placeholder for Pink Gift Box -->
+                        <img src="https://placehold.co/150x150/ffe4e6/e8aeb3?text=Wedding" alt="Wedding Gift">
+                    </div>
+                    <span class="category-name">Weddings</span>
+                </div>
+                <!-- Card 2 -->
+                <div class="category-card">
+                    <div class="category-img">
+                        <img src="https://placehold.co/150x150/ffe4e6/e8aeb3?text=Bag" alt="Birthday Bag">
+                    </div>
+                    <span class="category-name">Birthdays</span>
+                </div>
+                <!-- Card 3 -->
+                <div class="category-card">
+                    <div class="category-img">
+                        <img src="https://placehold.co/150x150/ffe4e6/e8aeb3?text=Box" alt="Birthday Box">
+                    </div>
+                    <span class="category-name">Birthdays</span>
+                </div>
+                <!-- Card 4 -->
+                <div class="category-card">
+                    <div class="category-img">
+                        <img src="https://placehold.co/150x150/ffe4e6/e8aeb3?text=Gift" alt="Anniversary Gift">
+                    </div>
+                    <span class="category-name">Anniversaries</span>
+                </div>
+                 <!-- Card 5 -->
+                 <div class="category-card">
+                    <div class="category-img">
+                        <img src="https://placehold.co/150x150/ffe4e6/e8aeb3?text=Other" alt="Other Events">
+                    </div>
+                    <span class="category-name">Other</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Gift Ideas (Horizontal List) -->
+        <section aria-labelledby="ideas-heading-1">
+            <div class="section-header">
+                <h2 id="ideas-heading-1">Gift Ideas</h2>
+            </div>
+            <div class="product-list">
+                <div class="product-item-small">
+                    <img src="https://placehold.co/100x100/ffe4e6/e8aeb3?text=Bag" class="product-thumb" alt="Pink Bag">
+                </div>
+                <div class="product-item-small">
+                    <img src="https://placehold.co/100x100/ffe4e6/e8aeb3?text=Perfume" class="product-thumb" alt="Perfume 1">
+                    <div class="stars">★★★★★</div>
+                </div>
+                <div class="product-item-small">
+                    <img src="https://placehold.co/100x100/ffe4e6/e8aeb3?text=Scent" class="product-thumb" alt="Perfume 2">
+                    <div class="stars">★★★★★</div>
+                </div>
+                
+                <!-- Right side text/button group from image -->
+                <div style="margin-left: auto; text-align: right;">
+                    <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Gift Ideas</h3>
+                    <div class="stars" style="margin-bottom: 0.5rem;">★★★★</div>
+                    <span style="color:#888; font-size: 0.8rem;">Strassies</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                     <button class="see-all-btn">See All</button>
+                     <button class="see-all-btn">See All</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Gift Ideas (Grid) -->
+        <section aria-labelledby="ideas-heading-2">
+            <div class="section-header">
+                <h2 id="ideas-heading-2">Gift Ideas</h2>
+            </div>
+            <div class="gift-grid">
+                <!-- Grid Item 1 -->
+                <div class="gift-card">
+                    <div class="gift-card-img-container">
+                        <img src="https://placehold.co/200x200/fcfcfc/a35d6a?text=Jewelry" alt="Jewelry Box">
+                    </div>
+                    <h3 class="gift-title">Remaisan</h3>
+                    <p class="gift-desc">Features luxury box radiant finish.</p>
+                </div>
+                <!-- Grid Item 2 -->
+                <div class="gift-card">
+                    <div class="gift-card-img-container">
+                        <img src="https://placehold.co/200x200/fcfcfc/e8aeb3?text=Box" alt="Pink Box">
+                    </div>
+                    <h3 class="gift-title">Flatddison</h3>
+                    <p class="gift-desc">Delicate structure soft pink details.</p>
+                </div>
+                <!-- Grid Item 3 -->
+                <div class="gift-card">
+                    <div class="gift-card-img-container">
+                        <img src="https://placehold.co/200x200/fcfcfc/a35d6a?text=Ribbon" alt="White Box with Ribbon">
+                    </div>
+                    <h3 class="gift-title">Rottmis cluin</h3>
+                    <p class="gift-desc">Texture boxes with satin ribbon.</p>
+                </div>
+                <!-- Grid Item 4 -->
+                <div class="gift-card">
+                    <div class="gift-card-img-container">
+                        <img src="https://placehold.co/200x200/fcfcfc/e8aeb3?text=Small" alt="Small Gift">
+                    </div>
+                    <h3 class="gift-title">Fainaliird</h3>
+                    <p class="gift-desc">Perfect small gift wrapped.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Signup | Event Dashboard</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-pink: #e67e87; /* Slightly darker pink for buttons */
+            --focus-red: #ff6b6b; /* Red outline for the input field */
+            --bg-light: #f4f6f8;
+            --text-dark: #333;
+            --text-muted: #888;
+            --sidebar-width: 250px;
+            --card-radius: 16px;
+            --input-bg: #fff;
+            --border-color: #eee;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-light);
+        }
+
+        /* Sidebar Styles (Consistent with previous page) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-shrink: 0;
+            border-right: 1px solid #eee;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background 0.3s, color 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-item i {
+            margin-right: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: #fff0f1;
+            color: var(--text-dark);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex-grow: 1;
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .auth-container {
+            display: flex;
+            gap: 2rem;
+            width: 100%;
+            max-width: 900px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* Auth Cards */
+        .auth-card {
+            background: white;
+            padding: 2.5rem 2rem;
+            border-radius: var(--card-radius);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            flex: 1;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .header-icon {
+            position: absolute;
+            right: 0;
+            color: var(--primary-pink);
+            font-size: 1.2rem;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background-color: var(--input-bg);
+            color: var(--text-muted);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        /* Specific red border style for the first input as shown in image */
+        .input-error {
+            border-color: var(--focus-red) !important;
+            color: var(--focus-red);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-pink);
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23888%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem top 50%;
+            background-size: 0.65rem auto;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-group input {
+            accent-color: var(--primary-pink);
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background-color: var(--primary-pink);
+            color: white;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .forgot-link {
+            display: block;
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-decoration: none;
+        }
+
+        /* Footer Info */
+        .footer-info {
+            margin-top: 3rem;
+            text-align: center;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .jwt-icon {
+            color: var(--primary-pink);
+            font-size: 1.5rem;
+            border: 2px solid var(--primary-pink);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .jwt-icon::after {
+            content: 'JWT';
+            position: absolute;
+            font-size: 8px;
+            font-weight: bold;
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 900px) {
+            .auth-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .auth-card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" aria-label="Main Navigation">
+        <a href="index.html.html" class="nav-item"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="traching.html" class="nav-item"><i class="fa-regular fa-bell"></i> Events</a>
+        <a href="events.html" class="nav-item"><i class="fa-solid fa-calendar-day"></i> Events</a>
+        <a href="gifts.html" class="nav-item active"><i class="fa-solid fa-gift"></i> Gifts</a> <!-- Still active in image -->
+        <a href="admin.html" class="nav-item"><i class="fa-regular fa-heart"></i> Favorites</a>
+        <a href="cart.html" class="nav-item"><i class="fa-regular fa-bookmark"></i> Saved</a>
+        <a href="login.html.html" class="nav-item"><i class="fa-regular fa-user"></i> Account</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <div class="auth-container">
+            <!-- Login Card -->
+            <section class="auth-card" aria-labelledby="login-title">
+                <div class="card-header">
+                    <h2 id="login-title" class="card-title">Login</h2>
+                </div>
+                
+                <form 
+                onsubmit="event.preventDefault();window.location.href='index.html';">
+                    <div class="form-group">
+                        <!-- Added 'input-error' class to match the red border in the image -->
+                        <input type="text" class="form-control input-error" placeholder="Username/Email" aria-label="Username or Email">
+                    </div>
+                    
+                    <!-- "Eniall Adrerarl" field from image placeholder -->
+                    <div class="form-group">
+                        <input type="text" class="form-control" placeholder="Eniall Adrerarl" disabled style="opacity: 0.5;">
+                    </div>
+
+                    <div class="form-group">
+                        <input type="password" class="form-control" placeholder="Password" aria-label="Password">
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="remember-me">
+                        <label for="remember-me">Remember Me</label>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Log In</button>
+                    
+                    <a href="#" class="forgot-link">Forgot Password?</a>
+                </form>
+            </section>
+
+            <!-- Signup Card -->
+            <section class="auth-card" aria-labelledby="signup-title">
+                <div class="card-header">
+                    <h2 id="signup-title" class="card-title">Signup</h2>
+                    <i class="fa-solid fa-cart-shopping header-icon"></i>
+                </div>
+                
+                <form>
+                    <div class="form-group">
+                        <label for="fullname">Full Name</label>
+                        <input type="text" id="fullname" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <input type="email" class="form-control" placeholder="Email Address" aria-label="Email Address">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-pass">Password</label>
+                        <input type="password" id="signup-pass" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <input type="password" class="form-control" placeholder="Confirm Password" aria-label="Confirm Password">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="account-type">Account Type</label>
+                        <select id="account-type" class="form-control">
+                            <option value="user">User Admin Vendor</option>
+                            <option value="admin">Admin</option>
+                            <option value="vendor">Vendor</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Sign Up</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- Footer Info -->
+        <div class="footer-info">
+            <div class="jwt-icon">
+                <i class="fa-solid fa-fingerprint"></i> <!-- Placeholder icon for the JWT graphic -->
+            </div>
+            <p>Secure Session: Powered by JWT</p>
+        </div>
+
+    </main>
+</body>
+</html>

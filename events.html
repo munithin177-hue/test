@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Creation & Management</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-pink: #e8aeb3;
+            --primary-btn: #e67e87;
+            --bg-light: #f4f6f8;
+            --text-dark: #333;
+            --text-muted: #888;
+            --sidebar-width: 250px;
+            --card-radius: 12px;
+            --border-color: #eee;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-light);
+        }
+
+        /* Sidebar Styles (Consistent with previous pages) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-shrink: 0;
+            border-right: 1px solid #eee;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background 0.3s, color 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-item i {
+            margin-right: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: #fff0f1;
+            color: var(--text-dark);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        /* Top Section: Creation Form */
+        .creation-section {
+            background: white;
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            position: relative;
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .btn-create-top {
+            background-color: var(--primary-btn);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .form-calendar-wrapper {
+            display: flex;
+            gap: 3rem;
+        }
+
+        /* Left Form Side */
+        .event-form {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .form-row label {
+            width: 100px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .form-control {
+            flex: 1;
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-dark);
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-pink);
+        }
+
+        .input-with-icon {
+            position: relative;
+            flex: 1;
+        }
+        
+        .input-with-icon input {
+            width: 100%;
+            padding-right: 30px;
+        }
+
+        .calendar-icon {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-btn);
+            cursor: pointer;
+        }
+
+        .upload-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+        
+        .upload-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .cloud-icon {
+            color: #aaa;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .btn-events-submit {
+            background-color: var(--primary-btn);
+            color: white;
+            border: none;
+            padding: 0.7rem;
+            border-radius: 6px;
+            width: 150px;
+            margin-top: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* Right Calendar Side */
+        .calendar-widget {
+            flex: 1;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .calendar-header {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .day-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .date-num {
+            padding: 5px;
+            cursor: pointer;
+        }
+        .date-num:hover {
+            background-color: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        /* Bottom Section: Upcoming Events */
+        .upcoming-section {
+            background: white;
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        .upcoming-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .small-btn {
+            background-color: var(--primary-btn);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Two columns like the image */
+            gap: 1rem;
+        }
+
+        .event-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .event-right {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .form-calendar-wrapper {
+                flex-direction: column;
+            }
+            .events-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <!-- Links back to previous pages -->
+        <a href="index.html.html" class="nav-item"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="traching.html" class="nav-item"><i class="fa-regular fa-bell"></i> Events</a>
+        <a href="events.html" class="nav-item"><i class="fa-solid fa-calendar-day"></i> Events</a>
+        <!-- Highlighted "Gifts" to match image, though likely user is on Events page content-wise -->
+        <a href="gifts.html" class="nav-item active"><i class="fa-solid fa-gift"></i> Gifts</a>
+        <a href="admin.html" class="nav-item"><i class="fa-regular fa-heart"></i> Favorites</a>
+        <a href="cart.html" class="nav-item"><i class="fa-regular fa-bookmark"></i> Saved</a> <!-- Matches icon roughly -->
+        <a href="login.html.html" class="nav-item"><i class="fa-regular fa-user"></i> Account</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- Creation Section -->
+        <section class="creation-section">
+            <div class="header-row">
+                <h2>Event Creation & Management</h2>
+                <button class="btn-create-top">Create New Event</button>
+            </div>
+
+            <div class="form-calendar-wrapper">
+                <!-- Left Form -->
+                <div class="event-form">
+                    <div class="form-row">
+                        <label>Event Name</label>
+                        <input type="text" class="form-control" placeholder="IEEmail">
+                    </div>
+
+                    <div class="form-row">
+                        <label>Date</label>
+                        <div class="input-with-icon">
+                            <input type="text" class="form-control" placeholder="01/05/2021">
+                            <i class="fa-regular fa-calendar calendar-icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Theme</label>
+                        <select class="form-control">
+                            <option>Select</option>
+                            <option>Birthday</option>
+                            <option>Wedding</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Location</label>
+                        <input type="text" class="form-control">
+                    </div>
+
+                    <div class="upload-area">
+                        <span class="upload-label">Upload Image/Banner</span>
+                        <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
+                    </div>
+
+                    <button class="btn-events-submit">Events</button>
+                </div>
+
+                <!-- Right Calendar -->
+                <div class="calendar-widget">
+                    <div class="calendar-header">CALENDAR</div>
+                    <div class="calendar-grid">
+                        <!-- Headers -->
+                        <div class="day-name">Sun</div><div class="day-name">Mon</div><div class="day-name">Tue</div>
+                        <div class="day-name">Wed</div><div class="day-name">Thu</div><div class="day-name">Fri</div><div class="day-name">Sat</div>
+                        
+                        <!-- Dates (Sample data matching visual density) -->
+                        <div class="date-num"></div><div class="date-num"></div><div class="date-num">1</div>
+                        <div class="date-num">2</div><div class="date-num">3</div><div class="date-num">4</div><div class="date-num">5</div>
+                        
+                        <div class="date-num">6</div><div class="date-num">7</div><div class="date-num">8</div>
+                        <div class="date-num">9</div><div class="date-num">10</div><div class="date-num">11</div><div class="date-num">12</div>
+                        
+                        <div class="date-num">13</div><div class="date-num">14</div><div class="date-num">15</div>
+                        <div class="date-num">16</div><div class="date-num">17</div><div class="date-num">18</div><div class="date-num">19</div>
+                        
+                        <div class="date-num">20</div><div class="date-num">21</div><div class="date-num">22</div>
+                        <div class="date-num">23</div><div class="date-num">24</div><div class="date-num">25</div><div class="date-num">26</div>
+
+                        <div class="date-num">27</div><div class="date-num">28</div><div class="date-num">29</div>
+                        <div class="date-num">30</div><div class="date-num">31</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upcoming Events Section -->
+        <section class="upcoming-section">
+            <div class="upcoming-header">
+                <h2>Upcoming Events</h2>
+                <div class="action-buttons">
+                    <button class="small-btn">Edit</button>
+                    <button class="small-btn"><i class="fa-solid fa-circle"></i></button> <!-- Placeholder circle icon -->
+                </div>
+            </div>
+
+            <div class="events-grid">
+                <!-- Left Column -->
+                <div class="event-list-item">
+                    <span>Event Name</span>
+                    <span class="event-right">Birthday</span>
+                </div>
+                <div class="event-list-item">
+                    <span>Birthday</span>
+                    <span class="event-right">Wedding</span>
+                </div>
+                <div class="event-list-item">
+                    <span>Event Name</span>
+                    <span class="event-right">Wediday</span>
+                </div>
+                <div class="event-list-item">
+                    <span>Locantior</span>
+                    <span class="event-right">Birtemal</span>
+                </div>
+
+                <!-- Right Column -->
+                <div class="event-list-item">
+                    <span>Cotrng Name</span>
+                    <span class="event-right">Celete <i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+                <div class="event-list-item">
+                    <span>Holiday</span>
+                    <span class="event-right">Delete <i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+                <div class="event-list-item">
+                    <span>Cacautal</span>
+                    <span class="event-right">Dalete <i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+                <div class="event-list-item">
+                    <span>Cotemal</span>
+                    <span class="event-right">Delete <i class="fa-solid fa-chevron-down"></i></span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</body>
+</html>

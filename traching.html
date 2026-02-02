@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Tracking & Delivery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-pink: #e8aeb3;
+            --primary-btn: #e67e87;
+            --bg-light: #f4f6f8;
+            --text-dark: #333;
+            --text-muted: #888;
+            --sidebar-width: 250px;
+            --card-radius: 12px;
+            --border-color: #eee;
+            --status-pending: #f2a3a8;
+            --status-packed: #f08d97;
+            --status-shipped: #e07381;
+            --status-delivered: #b15560;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-light);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #fff;
+            padding: 2rem 1.5rem;
+            border-right: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav-item i {
+            margin-right: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #fff0f1;
+            color: var(--text-dark);
+        }
+
+        /* Main layout */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .header-card {
+            background: #fff;
+            border-radius: var(--card-radius);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            margin-bottom: 2rem;
+        }
+
+        .header-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .header-icon {
+            color: var(--primary-pink);
+            font-size: 1.2rem;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        /* Order list */
+        .order-card {
+            background: #fff;
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .order-left {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .order-left i {
+            color: var(--primary-pink);
+        }
+
+        .order-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .order-right {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        .status-text {
+            color: var(--text-muted);
+        }
+
+        .status-pill {
+            padding: 0.25rem 0.8rem;
+            border-radius: 999px;
+            color: #fff;
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .bg-pending   { background: var(--status-pending); }
+        .bg-packed    { background: var(--status-packed); }
+        .bg-shipped   { background: var(--status-shipped); }
+        .bg-delivered { background: var(--status-delivered); }
+
+        .confirm-row {
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-confirm {
+            flex: 1;
+            background: var(--primary-btn);
+            color: #fff;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .final-status {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-size: 0.8rem;
+        }
+
+        /* Right column widgets */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .widget-card {
+            background: #fff;
+            border-radius: var(--card-radius);
+            padding: 1.5rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        /* Calendar */
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .cal-day {
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .cal-date {
+            text-align: center;
+            padding: 4px 0;
+        }
+
+        .cal-date.current {
+            border-radius: 50%;
+            border: 1px solid var(--primary-pink);
+            color: var(--primary-pink);
+            font-weight: 600;
+        }
+
+        /* Map / tracking */
+        .map-box {
+            margin-top: 1rem;
+            background: #f3f5f8;
+            border-radius: 8px;
+            height: 140px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .map-bg {
+            position: absolute;
+            inset: 0;
+            opacity: 0.25;
+            background-image: linear-gradient(#d0d4dc 1px, transparent 1px),
+                              linear-gradient(90deg, #d0d4dc 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        .track-labels {
+            position: relative;
+            z-index: 1;
+            width: 80%;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .track-bar {
+            position: relative;
+            z-index: 1;
+            width: 80%;
+            height: 4px;
+            background: #e0e3ea;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .track-fill {
+            width: 60%;
+            height: 100%;
+            background: var(--primary-pink);
+        }
+
+        .track-bottom {
+            position: relative;
+            z-index: 1;
+            width: 80%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.7rem;
+            color: var(--text-dark);
+            margin-top: 6px;
+        }
+
+        @media (max-width: 1000px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="traching.html" class="nav-item"><i class="fa-regular fa-bell"></i> Events</a>
+        <a href="events.html" class="nav-item"><i class="fa-solid fa-calendar-day"></i> Events</a>
+        <a href="gifts.html" class="nav-item active"><i class="fa-solid fa-gift"></i> Gifts</a>
+        <a href="admin.html" class="nav-item"><i class="fa-regular fa-heart"></i> Favorites</a>
+        <a href="cart.html" class="nav-item"><i class="fa-regular fa-bookmark"></i> Saved</a>
+        <a href="login.html.html" class="nav-item"><i class="fa-regular fa-user"></i> Account</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <div class="header-card">
+            <div class="header-title">Order Tracking & Delivery</div>
+            <i class="fa-solid fa-cart-shopping header-icon"></i>
+        </div>
+
+        <div class="content-grid">
+            <!-- Left: Order list -->
+            <section class="order-card">
+                <h2 class="section-title">Order List</h2>
+
+                <div class="order-item">
+                    <div class="order-left">
+                        <i class="fa-solid fa-gift"></i>
+                        <span class="order-name">Remasan Fladson</span>
+                    </div>
+                    <div class="order-right">
+                        <span class="status-text">Pending</span>
+                        <span class="status-pill bg-pending"><i class="fa-regular fa-clock"></i> Pending</span>
+                    </div>
+                </div>
+
+                <div class="order-item">
+                    <div class="order-left">
+                        <i class="fa-solid fa-gift"></i>
+                        <span class="order-name">Birthday Gift Set</span>
+                    </div>
+                    <div class="order-right">
+                        <span class="status-text">Packed</span>
+                        <span class="status-pill bg-packed"><i class="fa-solid fa-box"></i> Packed</span>
+                    </div>
+                </div>
+
+                <div class="order-item">
+                    <div class="order-left">
+                        <i class="fa-solid fa-gift"></i>
+                        <span class="order-name">Birthday Gift Set</span>
+                    </div>
+                    <div class="order-right">
+                        <span class="status-text">Packed</span>
+                        <span class="status-pill bg-packed"><i class="fa-solid fa-truck-fast"></i> Paipped</span>
+                    </div>
+                </div>
+
+                <div class="order-item">
+                    <div class="order-left">
+                        <i class="fa-solid fa-gift"></i>
+                        <span class="order-name">Birthday Gift Set</span>
+                    </div>
+                    <div class="order-right">
+                        <span class="status-text">Packed</span>
+                        <span class="status-pill bg-shipped"><i class="fa-solid fa-truck"></i> Shipped</span>
+                    </div>
+                </div>
+
+                <div class="order-item">
+                    <div class="order-left">
+                        <i class="fa-solid fa-gift"></i>
+                        <span class="order-name">Anniversary Basket</span>
+                    </div>
+                    <div class="order-right">
+                        <span class="status-text">Shipped</span>
+                        <span class="status-pill bg-shipped"><i class="fa-solid fa-truck"></i> Shipped</span>
+                    </div>
+                </div>
+
+                <div class="order-item">
+                    <div class="order-left">
+                        <i class="fa-solid fa-gift"></i>
+                        <span class="order-name">Anniversary Basket</span>
+                    </div>
+                    <div class="order-right">
+                        <span class="status-text">Shipped</span>
+                        <span class="status-pill bg-delivered"><i class="fa-solid fa-check"></i> Shipped</span>
+                    </div>
+                </div>
+
+                <div class="order-item">
+                    <div class="order-left">
+                        <i class="fa-solid fa-gift"></i>
+                        <span class="order-name">Remasan Fladson's Gift</span>
+                    </div>
+                    <div class="order-right">
+                        <span class="status-text">In Transit</span>
+                        <span class="status-pill bg-delivered"><i class="fa-solid fa-check"></i> Delivered</span>
+                    </div>
+                </div>
+
+                <div class="confirm-row">
+                    <button class="btn-confirm">Confirm Order Placement</button>
+                    <div class="final-status">
+                        <span class="status-text">Dsnplied</span>
+                        <span class="status-pill bg-delivered"><i class="fa-solid fa-check"></i> Delivered</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right: calendar + tracking -->
+            <section class="right-column">
+                <div class="widget-card">
+                    <h2 class="section-title">Delivery Scheduling</h2>
+                    <div class="cal-header">
+                        <span>December 2024</span>
+                    </div>
+                    <div class="cal-grid">
+                        <div class="cal-day">S</div><div class="cal-day">M</div><div class="cal-day">T</div>
+                        <div class="cal-day">W</div><div class="cal-day">T</div><div class="cal-day">F</div><div class="cal-day">S</div>
+
+                        <div></div><div></div><div></div><div class="cal-date">1</div>
+                        <div class="cal-date">2</div><div class="cal-date">3</div><div class="cal-date">4</div>
+
+                        <div class="cal-date">5</div><div class="cal-date">6</div><div class="cal-date">7</div>
+                        <div class="cal-date">8</div><div class="cal-date">9</div><div class="cal-date">10</div>
+                        <div class="cal-date">11</div>
+
+                        <div class="cal-date">12</div><div class="cal-date">13</div><div class="cal-date">14</div>
+                        <div class="cal-date">15</div><div class="cal-date current">16</div><div class="cal-date">17</div>
+                        <div class="cal-date">18</div>
+
+                        <div class="cal-date">19</div><div class="cal-date">20</div><div class="cal-date">21</div>
+                        <div class="cal-date">22</div><div class="cal-date">23</div><div class="cal-date">24</div>
+                        <div class="cal-date current">25</div>
+
+                        <div class="cal-date">26</div><div class="cal-date">27</div><div class="cal-date">28</div>
+                        <div class="cal-date">29</div><div class="cal-date">30</div><div class="cal-date">31</div><div></div>
+                    </div>
+                </div>
+
+                <div class="widget-card">
+                    <h2 class="section-title">Real-time Tracking</h2>
+                    <div class="map-box">
+                        <div class="map-bg"></div>
+                        <div class="track-labels">
+                            <span>Order Placed</span>
+                            <span>In Transit</span>
+                        </div>
+                        <div class="track-bar">
+                            <div class="track-fill"></div>
+                        </div>
+                        <div class="track-bottom">
+                            <span>Out for Delivery</span>
+                            <i class="fa-solid fa-truck-fast" style="color: var(--primary-pink);"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

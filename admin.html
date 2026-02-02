@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor & Admin Dashboard</title>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-pink: #e8aeb3;
+            --primary-btn: #e67e87;
+            --bg-light: #f4f6f8;
+            --text-dark: #333;
+            --text-muted: #888;
+            --sidebar-width: 250px;
+            --card-radius: 16px;
+            --border-color: #eee;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-light);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-shrink: 0;
+            border-right: 1px solid #eee;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background 0.3s, color 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-item i {
+            margin-right: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: #fff0f1;
+            color: var(--text-dark);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex-grow: 1;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 2rem;
+            overflow-y: auto;
+        }
+
+        /* Dashboard Panels */
+        .panel {
+            background: white;
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        .panel-header {
+            text-align: center;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-icons {
+            position: absolute;
+            right: 0;
+            top: 0;
+            display: flex;
+            gap: 10px;
+            color: var(--primary-pink);
+            font-size: 1.1rem;
+        }
+
+        /* Product Thumbnail Grid (Small items at top) */
+        .thumb-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .thumb-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 0.5rem;
+        }
+
+        .thumb-img-box {
+            width: 100%;
+            aspect-ratio: 1;
+            background: #f9f9f9;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .thumb-img-box img {
+            width: 80%;
+            height: auto;
+            mix-blend-mode: multiply;
+        }
+
+        .thumb-title {
+            font-size: 0.75rem;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+        
+        .thumb-price {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Featured Product Overlay Card */
+        .featured-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-top: -2rem; /* Visual overlap effect */
+            position: relative;
+            z-index: 2;
+        }
+
+        .featured-img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .featured-info {
+            flex: 1;
+        }
+
+        .featured-name {
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 0.2rem;
+        }
+
+        .featured-price {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .featured-desc {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+            line-height: 1.3;
+        }
+
+        .btn-view-inventory {
+            background-color: var(--primary-btn);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* Stock Table */
+        .stock-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .stock-table th {
+            text-align: left;
+            font-weight: 600;
+            padding-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .stock-table td {
+            padding: 0.4rem 0;
+            color: var(--text-muted);
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        /* Admin Controls Section */
+        .admin-controls-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+
+        .btn-admin {
+            background-color: var(--primary-btn);
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-admin:hover {
+            opacity: 0.9;
+        }
+
+        /* Footer JWT Note */
+        .footer-wrapper {
+            position: absolute;
+            bottom: 1rem;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .jwt-icon {
+            border: 1px solid var(--primary-pink);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            color: var(--primary-pink);
+            font-weight: bold;
+        }
+
+        .footer-text {
+            font-size: 0.8rem;
+            color: var(--text-dark);
+        }
+
+        /* Responsive layout */
+        @media (max-width: 1000px) {
+            .main-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            .panel {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="traching.html" class="nav-item"><i class="fa-regular fa-bell"></i>Events </a>
+        <a href="events.html" class="nav-item"><i class="fa-solid fa-calendar-day"></i> Events</a>
+        <!-- Keeping Gifts active as per image, though this looks like an admin view -->
+        <a href="gifts.html" class="nav-item active"><i class="fa-solid fa-gift"></i> Gifts</a>
+        <a href="admin.html" class="nav-item"><i class="fa-regular fa-heart"></i> Favorites</a>
+        <a href="cart.html" class="nav-item"><i class="fa-regular fa-bookmark"></i> Saved</a>
+        <a href="login.html.html" class="nav-item"><i class="fa-regular fa-user"></i> Account</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- Left Panel: Vendor View / Login Context -->
+        <section class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">Login</h2> <!-- Title per image -->
+            </div>
+
+            <!-- Top Thumbnails (Simulated background items) -->
+            <div class="thumb-grid" style="opacity: 0.5;">
+                <div class="thumb-item">
+                    <div class="thumb-img-box"><img src="https://placehold.co/80x80/fff/e8aeb3?text=Lamp" alt="Lamp"></div>
+                    <span class="thumb-title">Remasan Lamo</span>
+                </div>
+                <div class="thumb-item">
+                    <div class="thumb-img-box"><img src="https://placehold.co/80x80/fff/333?text=Box" alt="Box"></div>
+                    <span class="thumb-title">Naisconk lao</span>
+                </div>
+                <div class="thumb-item">
+                    <div class="thumb-img-box"><img src="https://placehold.co/80x80/fff/333?text=Spkr" alt="Speaker"></div>
+                    <span class="thumb-title">Rutis Speaker</span>
+                </div>
+            </div>
+
+            <!-- Featured Overlay Card -->
+            <div class="featured-card">
+                <img src="https://placehold.co/100x100/fff/e67e87?text=Lamp" class="featured-img" alt="Red Desk Lamp">
+                <div class="featured-info">
+                    <h3 class="featured-name">Remasan Desk Lamp</h3>
+                    <span class="featured-price">$119.00</span>
+                    <p class="featured-desc">Or liquit oufit drudes mg ut inear out tiler cadust.</p>
+                    <button class="btn-view-inventory">View Vendor Inventory</button>
+                </div>
+            </div>
+
+            <!-- Stock Table -->
+            <div style="margin-top: 1rem;">
+                <h4 style="font-size: 0.9rem; margin-bottom: 0.5rem;">Vendor Stock Levels</h4>
+                <table class="stock-table">
+                    <thead>
+                        <tr>
+                            <th>Vendor ID</th>
+                            <th>Location</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>V-001</td>
+                            <td>Warehouse A</td>
+                            <td>150</td>
+                        </tr>
+                        <tr>
+                            <td>V-001</td>
+                            <td>Warehouse A</td>
+                            <td>150</td>
+                        </tr>
+                        <tr>
+                            <td>V-001</td>
+                            <td>Warehouse A</td>
+                            <td>150</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <!-- Right Panel: Admin / Signup Context -->
+        <section class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">Signup</h2> <!-- Title per image -->
+                <div class="header-icons">
+                    <i class="fa-regular fa-user"></i>
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="thumb-grid">
+                <!-- Row 1 -->
+                <div class="thumb-item">
+                    <div class="thumb-img-box"><img src="https://placehold.co/80x80/fff/e8aeb3?text=Watch" alt="Watch"></div>
+                    <span class="thumb-title">Fladson Watch</span>
+                    <span class="thumb-price">$14.00</span>
+                </div>
+                <div class="thumb-item">
+                    <div class="thumb-img-box"><img src="https://placehold.co/80x80/fff/e8aeb3?text=Watch2" alt="Watch"></div>
+                    <span class="thumb-title">Fladson Watch</span>
+                    <span class="thumb-price">$190.00</span>
+                </div>
+                <div class="thumb-item">
+                    <div class="thumb-img-box"><img src="https://placehold.co/80x80/fff/e8aeb3?text=Lamp" alt="Lamp"></div>
+                    <span class="thumb-title">Rutis Speaker</span>
+                    <span class="thumb-price">$11.00</span>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="thumb-item">
+                    <div class="thumb-img-box"><img src="https://placehold.co/80x80/fff/bfa5a5?text=Robe" alt="Robe"></div>
+                    <span class="thumb-title">Cluin Robe</span>
+                    <span class="thumb-price">$16.00</span>
+                </div>
+                <div class="thumb-item">
+                    <div class="thumb-img-box"><img src="https://placehold.co/80x80/fff/bfa5a5?text=Robot" alt="Robot"></div>
+                    <span class="thumb-title">Failin Robot</span>
+                    <span class="thumb-price">$15.00</span>
+                </div>
+                <div class="thumb-item">
+                    <div class="thumb-img-box"><img src="https://placehold.co/80x80/fff/bfa5a5?text=Bskt" alt="Basket"></div>
+                    <span class="thumb-title">Cluill Basket</span>
+                    <span class="thumb-price">$7.00</span>
+                </div>
+            </div>
+
+            <!-- Admin Action Buttons -->
+            <div>
+                <h4 class="admin-controls-title">Admin Controls</h4>
+                <div class="btn-grid">
+                    <button class="btn-admin">Add New Gift</button>
+                    <button class="btn-admin">Edit Gift Details</button>
+                    <button class="btn-admin">Edit Gift Details</button>
+                    <button class="btn-admin">Delete Gift</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer JWT Note -->
+        <div class="footer-wrapper">
+            <div class="jwt-icon">JWT</div>
+            <span class="footer-text">Secure Session: Powered by JWT</span>
+        </div>
+
+    </main>
+</body>
+</html>
